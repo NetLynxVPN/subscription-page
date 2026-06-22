@@ -1,0 +1,10 @@
+node_modules/
+.git
+.env
+dist
+frontend/node_modules
+backend/dev_frontend
+*.log
+
+# Docker image exports
+remnawave-subscription-page-1.0.tar

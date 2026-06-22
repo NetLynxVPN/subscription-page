@@ -1,11 +1,11 @@
 .accordionItem {
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(222, 186, 133, 0.12);
 }
 
 .accordionItem[data-active] {
     background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(34, 211, 238, 0.3);
+    border-color: rgba(222, 186, 133, 0.35);
 }
 
 .accordionControl {

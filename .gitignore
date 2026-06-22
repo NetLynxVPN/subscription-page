@@ -142,3 +142,6 @@ docker-compose-local.yml
 /backend/.env
 
 /frontend/public/assets/.app-config-v2.json
+
+# Docker image exports
+remnawave-subscription-page-1.0.tar

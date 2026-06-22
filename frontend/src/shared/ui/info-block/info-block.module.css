@@ -9,8 +9,8 @@
 }
 
 .cyan {
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.1) 0%, rgba(6, 182, 212, 0.05) 100%);
-    border: 1px solid rgba(34, 211, 238, 0.2);
+    background: linear-gradient(135deg, rgba(222, 186, 133, 0.12) 0%, rgba(201, 146, 69, 0.06) 100%);
+    border: 1px solid rgba(222, 186, 133, 0.25);
 }
 
 .green {

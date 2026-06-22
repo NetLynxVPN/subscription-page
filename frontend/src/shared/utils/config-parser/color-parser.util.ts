@@ -1,5 +1,6 @@
 const COLORS: Record<string, [number, number, number]> = {
-    cyan: [34, 211, 238],
+    gold: [222, 186, 133],
+    cyan: [222, 186, 133],
     teal: [32, 201, 151],
     green: [64, 192, 87],
     lime: [130, 201, 30],
@@ -15,7 +16,7 @@ const COLORS: Record<string, [number, number, number]> = {
     dark: [55, 58, 64]
 }
 
-const DEFAULT_COLOR = COLORS.cyan
+const DEFAULT_COLOR = COLORS.gold
 
 const hexToRgb = (hex: string): [number, number, number] | null => {
     const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
@@ -41,8 +42,8 @@ export const getColorGradient = (color: string): ColorGradientStyle => {
 
 export const getColorGradientSolid = (color: string): ColorGradientStyle => {
     const [r, g, b] = getRgb(color)
-    const dark1 = [22 + r * 0.08, 27 + g * 0.08, 35 + b * 0.08].map(Math.floor)
-    const dark2 = [20 + r * 0.05, 24 + g * 0.05, 30 + b * 0.05].map(Math.floor)
+    const dark1 = [26 + r * 0.08, 24 + g * 0.08, 21 + b * 0.08].map(Math.floor)
+    const dark2 = [22 + r * 0.05, 20 + g * 0.05, 18 + b * 0.05].map(Math.floor)
 
     return {
         background: `linear-gradient(135deg, rgb(${dark1}) 0%, rgb(${dark2}) 100%)`,

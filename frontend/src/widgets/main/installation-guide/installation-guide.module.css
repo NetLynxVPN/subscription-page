@@ -15,8 +15,8 @@
     min-width: 0;
     overflow: hidden;
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-left: 3px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(222, 186, 133, 0.12);
+    border-left: 3px solid rgba(222, 186, 133, 0.12);
     border-radius: var(--mantine-radius-md);
     cursor: pointer;
     transition: all 0.2s ease;
@@ -24,7 +24,7 @@
 
 .appButton:hover {
     background: rgba(255, 255, 255, 0.05);
-    border-left-color: rgba(255, 255, 255, 0.25);
+    border-left-color: rgba(222, 186, 133, 0.35);
 }
 
 .appButton:hover .bgIcon {
@@ -33,16 +33,16 @@
 
 .appButtonActive,
 .appButtonActive:hover {
-    background: linear-gradient(90deg, rgba(34, 211, 238, 0.12) 0%, rgba(34, 211, 238, 0.04) 100%);
-    border-color: rgba(34, 211, 238, 0.2);
-    border-left-color: var(--mantine-color-cyan-5);
+    background: linear-gradient(90deg, rgba(222, 186, 133, 0.14) 0%, rgba(222, 186, 133, 0.04) 100%);
+    border-color: rgba(222, 186, 133, 0.3);
+    border-left-color: var(--mantine-color-gold-3);
     box-shadow:
-        inset 4px 0 12px -4px rgba(34, 211, 238, 0.3),
-        0 0 12px rgba(34, 211, 238, 0.1);
+        inset 4px 0 12px -4px rgba(222, 186, 133, 0.35),
+        0 0 12px rgba(222, 186, 133, 0.1);
 }
 
 .appButtonActive .appName {
-    color: var(--mantine-color-cyan-3);
+    color: var(--mantine-color-gold-2);
 }
 
 .appButtonActive .bgIcon,
@@ -99,12 +99,11 @@
     opacity: 1;
     z-index: 0;
     border-radius: 50%;
-    background: #efbf04;
-
-    box-shadow: 0 0 6px rgba(239, 191, 4, 0.6);
+    background: #DEBA85;
+    box-shadow: 0 0 6px rgba(222, 186, 133, 0.7);
 }
 
 .appButtonActive .featuredBadge {
     opacity: 0.8;
-    box-shadow: 0 0 8px rgba(239, 191, 4, 0.4);
+    box-shadow: 0 0 8px rgba(222, 186, 133, 0.5);
 }
