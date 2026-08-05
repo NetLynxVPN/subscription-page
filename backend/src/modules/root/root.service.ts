@@ -13,6 +13,7 @@ import { AxiosService } from '@common/axios/axios.service';
 import { IGNORED_HEADERS } from '@common/constants';
 import { sanitizeUsername } from '@common/utils';
 
+import { SubscriptionMergeService } from './subscription-merge.service';
 import { SubpageConfigService } from './subpage-config.service';
 
 @Injectable()
@@ -27,6 +28,7 @@ export class RootService {
         private readonly jwtService: JwtService,
         private readonly axiosService: AxiosService,
         private readonly subpageConfigService: SubpageConfigService,
+        private readonly subscriptionMergeService: SubscriptionMergeService,
     ) {
         this.isMarzbanLegacyLinkEnabled = this.configService.getOrThrow(
             'MARZBAN_LEGACY_LINK_ENABLED',
@@ -110,6 +112,15 @@ export class RootService {
                 res.socket?.destroy();
                 return;
             }
+
+            await this.subscriptionMergeService.mergeSubscription({
+                clientIp,
+                mainShortUuid: shortUuidLocal,
+                requestHeaders: req.headers,
+                withClientType: !!clientType,
+                clientType,
+                mainResponse: subscriptionDataResponse,
+            });
 
             if (subscriptionDataResponse.headers) {
                 Object.entries(subscriptionDataResponse.headers)

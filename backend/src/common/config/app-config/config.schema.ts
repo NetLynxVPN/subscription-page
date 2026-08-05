@@ -37,6 +37,18 @@ export const configSchema = z
         MARZBAN_LEGACY_DROP_REVOKED_SUBSCRIPTIONS: booleanString(),
         INTERNAL_JWT_SECRET: z.string(),
         EGAMES_COOKIE: z.optional(z.string()),
+
+        // Merges a companion "unlimited" account's nodes into the primary user's subscription.
+        SUBSCRIPTION_MERGE_ENABLED: booleanString(),
+        SUBSCRIPTION_MERGE_USERNAME_SUFFIX: z.string().default('_unlimited'),
+        SUBSCRIPTION_MERGE_LABEL: z.optional(z.string()),
+        SUBSCRIPTION_MERGE_CACHE_TTL_SEC: z
+            .string()
+            .default('300')
+            .transform((val) => parseInt(val, 10)),
+        // Xray/v2ray JSON outbounds aren't wired into routing/balancers automatically, so
+        // merging them is opt-in (base64, Clash and sing-box formats are always safe to merge).
+        SUBSCRIPTION_MERGE_XRAY_JSON_ENABLED: booleanString(),
     })
     .superRefine((data, ctx) => {
         if (
@@ -57,6 +69,14 @@ export const configSchema = z
                         'MARZBAN_LEGACY_SECRET_KEY is required when MARZBAN_LEGACY_LINK_ENABLED is true',
                 });
             }
+        }
+        if (data.SUBSCRIPTION_MERGE_ENABLED && !data.SUBSCRIPTION_MERGE_USERNAME_SUFFIX.trim()) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message:
+                    'SUBSCRIPTION_MERGE_USERNAME_SUFFIX cannot be empty when SUBSCRIPTION_MERGE_ENABLED is true',
+                path: ['SUBSCRIPTION_MERGE_USERNAME_SUFFIX'],
+            });
         }
     });
 
