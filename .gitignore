@@ -145,3 +145,4 @@ docker-compose-local.yml
 
 # Docker image exports
 remnawave-subscription-page-1.0.tar
+.tar
