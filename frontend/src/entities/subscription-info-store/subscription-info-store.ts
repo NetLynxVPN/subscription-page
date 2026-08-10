@@ -4,7 +4,8 @@ import { create } from 'zustand'
 import { IActions, IState } from './interfaces'
 
 const initialState: IState = {
-    subscription: null
+    subscription: null,
+    subscriptionUnlimited: null
 }
 
 export const useSubscriptionInfoStore = create<IActions & IState>()((set) => ({
@@ -13,7 +14,8 @@ export const useSubscriptionInfoStore = create<IActions & IState>()((set) => ({
         setSubscriptionInfo: (info: IState) => {
             set((state) => ({
                 ...state,
-                subscription: info.subscription
+                subscription: info.subscription,
+                subscriptionUnlimited: info.subscriptionUnlimited,
             }))
         },
         getInitialState: () => {
@@ -38,4 +40,7 @@ export const useSubscription = (): GetSubscriptionInfoByShortUuidCommand.Respons
         )
     }
     return subscription
+}
+export const useSubscriptionUnlimited = (): GetSubscriptionInfoByShortUuidCommand.Response['response'] | null => {
+    return useSubscriptionInfoStore((state) => state.subscriptionUnlimited)
 }

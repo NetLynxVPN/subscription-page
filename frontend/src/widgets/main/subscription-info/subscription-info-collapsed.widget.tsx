@@ -24,8 +24,8 @@ import {
     getColorGradientSolid,
     getExpirationTextUtil
 } from '@shared/utils/config-parser'
+import { useSubscription, useSubscriptionUnlimited } from '@entities/subscription-info-store'
 import { InfoBlockShared } from '@shared/ui/info-block/info-block.shared'
-import { useSubscription } from '@entities/subscription-info-store'
 import { vibrate } from '@shared/utils/vibrate'
 import { useTranslation } from '@shared/hooks'
 
@@ -39,6 +39,10 @@ export const SubscriptionInfoCollapsedWidget = ({ isMobile }: IProps) => {
     const [isExpanded, setIsExpanded] = useState(false)
 
     const { user } = subscription
+
+    const subscriptionUnlimited = useSubscriptionUnlimited()
+
+    const userUnlimited = subscriptionUnlimited?.user
 
     const getStatusConfig = () => {
         if (user.userStatus === 'ACTIVE' && user.daysLeft > 3) {
@@ -119,12 +123,14 @@ export const SubscriptionInfoCollapsedWidget = ({ isMobile }: IProps) => {
             <Collapse expanded={isExpanded} keepMounted>
                 <Stack gap="xs" pb={{ base: 'xs', sm: 'sm' }} px={{ base: 'xs', sm: 'sm' }}>
                     <SimpleGrid cols={2} spacing="xs" verticalSpacing="xs">
-                        <InfoBlockShared
-                            color="blue"
-                            icon={<IconUserScan size={16} />}
-                            title={t(baseTranslations.name)}
-                            value={user.username}
-                        />
+                        {!userUnlimited && (
+                            <InfoBlockShared
+                                color="blue"
+                                icon={<IconUserScan size={16} />}
+                                title={t(baseTranslations.name)}
+                                value={user.username}
+                            />
+                        )}
 
                         <InfoBlockShared
                             color={user.userStatus === 'ACTIVE' ? 'green' : 'red'}
@@ -153,9 +159,18 @@ export const SubscriptionInfoCollapsedWidget = ({ isMobile }: IProps) => {
                         <InfoBlockShared
                             color="yellow"
                             icon={<IconArrowsUpDown size={16} />}
-                            title={t(baseTranslations.bandwidth)}
+                            title={`${t(baseTranslations.bandwidth)}${userUnlimited ? ' LTE' : ''}`}
                             value={`${user.trafficUsed} / ${user.trafficLimit === '0' ? '∞' : user.trafficLimit}`}
                         />
+
+                        {userUnlimited && (
+                          <InfoBlockShared
+                            color="yellow"
+                            icon={<IconArrowsUpDown size={16} />}
+                            title={t(baseTranslations.bandwidth)}
+                            value={`${userUnlimited.trafficUsed} / ${userUnlimited.trafficLimit === '0' ? '∞' : userUnlimited.trafficLimit}`}
+                          />
+                        )}
                     </SimpleGrid>
                 </Stack>
             </Collapse>
