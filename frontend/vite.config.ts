@@ -18,6 +18,7 @@ export default defineConfig({
                 return {
                     root: viteConfig.root,
                     panelData: '<%- panelData %>',
+                    unlimitedPanelData: '<%= unlimitedPanelData %>',
                     metaDescription: '<%= metaDescription %>',
                     metaTitle: '<%= metaTitle %>'
                 }
@@ -25,6 +26,7 @@ export default defineConfig({
             return {
                 root: viteConfig.root,
                 panelData: process.env.PANEL_DATA,
+                unlimitedPanelData: process.env.UNLIMITED_PANEL_DATA || 'e30=',
                 metaDescription: process.env.META_DESCRIPTION,
                 metaTitle: process.env.META_TITLE
             }

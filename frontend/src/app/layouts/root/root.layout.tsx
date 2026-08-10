@@ -36,9 +36,23 @@ export function RootLayout() {
                         atob(subscriptionUrl)
                     )
 
-                    subscriptionActions.setSubscriptionInfo({
-                        subscription: subscription.response
-                    })
+                    const unlimitedUrl = subPageDiv.dataset.unlimited
+                    if (unlimitedUrl && !unlimitedUrl.startsWith('<%')) {
+                        try {
+                            const unlimitedData = JSON.parse(atob(unlimitedUrl))
+                            subscriptionActions.setSubscriptionInfo({
+                                subscription: subscription.response,
+                                subscriptionUnlimited: unlimitedData.response
+                            })
+                        } catch (error) {
+                            consola.log('Failed to parse unlimited sub:', error)
+                        }
+                    } else {
+                        subscriptionActions.setSubscriptionInfo({
+                            subscription: subscription.response,
+                            subscriptionUnlimited: null
+                        })
+                    }
                 } catch (error) {
                     consola.log(error)
                 } finally {
