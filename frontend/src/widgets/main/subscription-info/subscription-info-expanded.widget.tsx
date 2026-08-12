@@ -13,8 +13,8 @@ import {
     getColorGradientSolid,
     getExpirationTextUtil
 } from '@shared/utils/config-parser'
+import { useSubscription, useSubscriptionUnlimited } from '@entities/subscription-info-store'
 import { InfoBlockShared } from '@shared/ui/info-block/info-block.shared'
-import { useSubscription } from '@entities/subscription-info-store'
 import { useTranslation } from '@shared/hooks'
 
 interface IProps {
@@ -26,6 +26,11 @@ export const SubscriptionInfoExpandedWidget = ({ isMobile }: IProps) => {
     const subscription = useSubscription()
 
     const { user } = subscription
+
+    const subscriptionUnlimited = useSubscriptionUnlimited()
+
+    const userUnlimited = subscriptionUnlimited?.user
+
 
     const getStatusAndIcon = (): {
         color: string
@@ -112,12 +117,14 @@ export const SubscriptionInfoExpandedWidget = ({ isMobile }: IProps) => {
                 </Group>
 
                 <SimpleGrid cols={{ base: 2, xs: 2, sm: 2 }} spacing="xs" verticalSpacing="xs">
-                    <InfoBlockShared
-                        color="blue"
-                        icon={<IconUserScan size={16} />}
-                        title={t(baseTranslations.name)}
-                        value={user.username}
-                    />
+                    {!userUnlimited && (
+                        <InfoBlockShared
+                            color="blue"
+                            icon={<IconUserScan size={16} />}
+                            title={t(baseTranslations.name)}
+                            value={user.username}
+                        />
+                    )}
 
                     <InfoBlockShared
                         color={user.userStatus === 'ACTIVE' ? 'green' : 'red'}
@@ -146,9 +153,18 @@ export const SubscriptionInfoExpandedWidget = ({ isMobile }: IProps) => {
                     <InfoBlockShared
                         color="yellow"
                         icon={<IconArrowsUpDown size={16} />}
-                        title={t(baseTranslations.bandwidth)}
+                        title={`${t(baseTranslations.bandwidth)}${userUnlimited ? ' LTE' : ''}`}
                         value={`${user.trafficUsed} / ${user.trafficLimit === '0' ? '∞' : user.trafficLimit}`}
                     />
+
+                    {userUnlimited && (
+                      <InfoBlockShared
+                        color="yellow"
+                        icon={<IconArrowsUpDown size={16} />}
+                        title={t(baseTranslations.bandwidth)}
+                        value={`${userUnlimited.trafficUsed} / ${userUnlimited.trafficLimit === '0' ? '∞' : userUnlimited.trafficLimit}`}
+                      />
+                    )}
                 </SimpleGrid>
             </Stack>
         </Card>

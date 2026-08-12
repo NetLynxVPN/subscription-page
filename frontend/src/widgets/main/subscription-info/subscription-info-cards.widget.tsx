@@ -1,7 +1,7 @@
 import { IconArrowsUpDown, IconCalendar, IconCheck, IconUserScan, IconX } from '@tabler/icons-react'
 import { Box, Group, SimpleGrid, Stack, Text, ThemeIcon } from '@mantine/core'
 
-import { useSubscription } from '@entities/subscription-info-store'
+import { useSubscription, useSubscriptionUnlimited } from '@entities/subscription-info-store'
 import { formatDate } from '@shared/utils/config-parser'
 import { useTranslation } from '@shared/hooks'
 
@@ -72,7 +72,12 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
 
     const { user } = subscription
 
-    const isActive = user.userStatus === 'ACTIVE'
+    const subscriptionUnlimited = useSubscriptionUnlimited()
+
+    const userUnlimited = subscriptionUnlimited?.user
+
+
+  const isActive = user.userStatus === 'ACTIVE'
     const statusText = isActive ? t(baseTranslations.active) : t(baseTranslations.inactive)
 
     const bandwidthValue =
@@ -106,9 +111,18 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
             <CardItem
                 color="gold"
                 icon={<IconArrowsUpDown size={18} />}
-                label={t(baseTranslations.bandwidth)}
+                label={`${t(baseTranslations.bandwidth)}${userUnlimited ? ' LTE' : ''}`}
                 value={bandwidthValue}
             />
+
+            {userUnlimited && (
+                <CardItem
+                    color="gold"
+                    icon={<IconArrowsUpDown size={18} />}
+                    label={t(baseTranslations.bandwidth)}
+                    value={`${userUnlimited.trafficUsed} / ${userUnlimited.trafficLimit === '0' ? '∞' : userUnlimited.trafficLimit}`}
+                />
+            )}
         </SimpleGrid>
     )
 }

@@ -13,6 +13,7 @@ import { AxiosService } from '@common/axios/axios.service';
 import { IGNORED_HEADERS } from '@common/constants';
 import { sanitizeUsername } from '@common/utils';
 
+import { SubscriptionMergeService } from './subscription-merge.service';
 import { SubpageConfigService } from './subpage-config.service';
 
 @Injectable()
@@ -27,6 +28,7 @@ export class RootService {
         private readonly jwtService: JwtService,
         private readonly axiosService: AxiosService,
         private readonly subpageConfigService: SubpageConfigService,
+        private readonly subscriptionMergeService: SubscriptionMergeService,
     ) {
         this.isMarzbanLegacyLinkEnabled = this.configService.getOrThrow(
             'MARZBAN_LEGACY_LINK_ENABLED',
@@ -110,6 +112,15 @@ export class RootService {
                 res.socket?.destroy();
                 return;
             }
+
+            await this.subscriptionMergeService.mergeSubscription({
+                clientIp,
+                mainShortUuid: shortUuidLocal,
+                requestHeaders: req.headers,
+                withClientType: !!clientType,
+                clientType,
+                mainResponse: subscriptionDataResponse,
+            });
 
             if (subscriptionDataResponse.headers) {
                 Object.entries(subscriptionDataResponse.headers)
@@ -224,10 +235,45 @@ export class RootService {
                 maxAge: 1_800_000, // 30 minutes
             });
 
+            let unlimitedPanelDataEncoded = '';
+
+            try {
+                if (subscriptionDataResponse.response.response.user.username) {
+                    const mainUsername = subscriptionDataResponse.response.response.user.username;
+                    const unlimitedUsername = `${mainUsername}_unlimited`;
+
+                    const unlimitedUserInfo = await this.axiosService.getUserByUsername(
+                      clientIp,
+                      unlimitedUsername,
+                    );
+
+                    if (unlimitedUserInfo.isOk && unlimitedUserInfo.response?.response?.shortUuid) {
+                        const unlimitedShortUuid = unlimitedUserInfo.response.response.shortUuid;
+
+                        const unlimitedDataResponse = await this.axiosService.getSubscriptionInfo(
+                          clientIp,
+                          unlimitedShortUuid,
+                        );
+
+                        if (
+                          unlimitedDataResponse.isOk &&
+                          unlimitedDataResponse.response?.response
+                        ) {
+                            unlimitedPanelDataEncoded = Buffer.from(
+                              JSON.stringify(unlimitedDataResponse.response),
+                            ).toString('base64');
+                        }
+                    }
+                }
+            } catch {
+                this.logger.debug(`No unlimited pair found for HTML dataset injection`);
+            }
+
             res.render('index', {
                 metaTitle: baseSettings.metaTitle,
                 metaDescription: baseSettings.metaDescription,
                 panelData: Buffer.from(JSON.stringify(subscriptionData)).toString('base64'),
+                unlimitedPanelData: unlimitedPanelDataEncoded,
             });
         } catch (error) {
             this.logger.error(`Error in returnWebpage: ${error}`);
