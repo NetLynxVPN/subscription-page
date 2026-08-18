@@ -13,7 +13,11 @@ import {
     getColorGradientSolid,
     getExpirationTextUtil
 } from '@shared/utils/config-parser'
-import { useSubscription, useSubscriptionUnlimited } from '@entities/subscription-info-store'
+import {
+    getCombinedSubscriptionStatus,
+    useSubscription,
+    useSubscriptionUnlimited
+} from '@entities/subscription-info-store'
 import { InfoBlockShared } from '@shared/ui/info-block/info-block.shared'
 import { useTranslation } from '@shared/hooks'
 
@@ -28,26 +32,25 @@ export const SubscriptionInfoExpandedWidget = ({ isMobile }: IProps) => {
     const { user } = subscription
 
     const subscriptionUnlimited = useSubscriptionUnlimited()
-
     const userUnlimited = subscriptionUnlimited?.user
-
+    const { activeDaysLeft, isActive } = getCombinedSubscriptionStatus(
+        subscription,
+        subscriptionUnlimited
+    )
 
     const getStatusAndIcon = (): {
         color: string
         icon: React.ReactNode
         status: string
     } => {
-        if (user.userStatus === 'ACTIVE' && user.daysLeft > 0) {
+        if (isActive && activeDaysLeft > 0) {
             return {
                 color: 'teal',
                 icon: <IconCheck size={isMobile ? 18 : 22} />,
                 status: t(baseTranslations.active)
             }
         }
-        if (
-            (user.userStatus === 'ACTIVE' && user.daysLeft === 0) ||
-            (user.daysLeft >= 0 && user.daysLeft <= 3)
-        ) {
+        if (isActive) {
             return {
                 color: 'orange',
                 icon: <IconAlertCircle size={isMobile ? 18 : 22} />,
@@ -127,20 +130,10 @@ export const SubscriptionInfoExpandedWidget = ({ isMobile }: IProps) => {
                     )}
 
                     <InfoBlockShared
-                        color={user.userStatus === 'ACTIVE' ? 'green' : 'red'}
-                        icon={
-                            user.userStatus === 'ACTIVE' ? (
-                                <IconCheck size={16} />
-                            ) : (
-                                <IconX size={16} />
-                            )
-                        }
+                        color={isActive ? 'green' : 'red'}
+                        icon={isActive ? <IconCheck size={16} /> : <IconX size={16} />}
                         title={t(baseTranslations.status)}
-                        value={
-                            user.userStatus === 'ACTIVE'
-                                ? t(baseTranslations.active)
-                                : t(baseTranslations.inactive)
-                        }
+                        value={isActive ? t(baseTranslations.active) : t(baseTranslations.inactive)}
                     />
 
                     <InfoBlockShared
@@ -158,12 +151,12 @@ export const SubscriptionInfoExpandedWidget = ({ isMobile }: IProps) => {
                     />
 
                     {userUnlimited && (
-                      <InfoBlockShared
-                        color="yellow"
-                        icon={<IconArrowsUpDown size={16} />}
-                        title={t(baseTranslations.bandwidth)}
-                        value={`${userUnlimited.trafficUsed} / ${userUnlimited.trafficLimit === '0' ? '∞' : userUnlimited.trafficLimit}`}
-                      />
+                        <InfoBlockShared
+                            color="yellow"
+                            icon={<IconArrowsUpDown size={16} />}
+                            title={t(baseTranslations.bandwidth)}
+                            value={`${userUnlimited.trafficUsed} / ${userUnlimited.trafficLimit === '0' ? '∞' : userUnlimited.trafficLimit}`}
+                        />
                     )}
                 </SimpleGrid>
             </Stack>
