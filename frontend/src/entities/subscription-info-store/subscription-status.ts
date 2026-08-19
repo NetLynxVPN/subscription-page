@@ -4,6 +4,7 @@ type Subscription = GetSubscriptionInfoByShortUuidCommand.Response['response']
 
 interface ICombinedSubscriptionStatus {
     activeDaysLeft: number
+    effectiveExpiresAt: Subscription['user']['expiresAt']
     isActive: boolean
 }
 
@@ -12,13 +13,20 @@ export const getCombinedSubscriptionStatus = (
     subscriptionUnlimited: Subscription | null
 ): ICombinedSubscriptionStatus => {
     const users = [subscription.user, subscriptionUnlimited?.user]
-    const activeDays = users.flatMap((user) =>
-        user?.userStatus === 'ACTIVE' ? [user.daysLeft] : []
+    const activeUsers = users.filter(
+        (user): user is Subscription['user'] => user?.userStatus === 'ACTIVE'
+    )
+    const effectiveUser = activeUsers.reduce(
+        (latestUser, user) =>
+            new Date(user.expiresAt).getTime() > new Date(latestUser.expiresAt).getTime()
+                ? user
+                : latestUser,
+        activeUsers[0] ?? subscription.user
     )
 
     return {
-        activeDaysLeft:
-            activeDays.length > 0 ? Math.max(...activeDays) : subscription.user.daysLeft,
-        isActive: activeDays.length > 0
+        activeDaysLeft: effectiveUser.daysLeft,
+        effectiveExpiresAt: effectiveUser.expiresAt,
+        isActive: activeUsers.length > 0
     }
 }

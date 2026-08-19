@@ -46,7 +46,7 @@ export const SubscriptionInfoCollapsedWidget = ({ isMobile }: IProps) => {
 
     const subscriptionUnlimited = useSubscriptionUnlimited()
     const userUnlimited = subscriptionUnlimited?.user
-    const { activeDaysLeft, isActive } = getCombinedSubscriptionStatus(
+    const { activeDaysLeft, effectiveExpiresAt, isActive } = getCombinedSubscriptionStatus(
         subscription,
         subscriptionUnlimited
     )
@@ -106,7 +106,7 @@ export const SubscriptionInfoCollapsedWidget = ({ isMobile }: IProps) => {
                             </Text>
                             <Text c="dimmed" size="xs" style={{ whiteSpace: 'nowrap' }}>
                                 {getExpirationTextUtil(
-                                    user.expiresAt,
+                                    effectiveExpiresAt,
                                     currentLang,
                                     baseTranslations
                                 )}
@@ -152,7 +152,7 @@ export const SubscriptionInfoCollapsedWidget = ({ isMobile }: IProps) => {
                             color="red"
                             icon={<IconCalendar size={16} />}
                             title={t(baseTranslations.expires)}
-                            value={formatDate(user.expiresAt, currentLang, baseTranslations)}
+                            value={formatDate(effectiveExpiresAt, currentLang, baseTranslations)}
                         />
 
                         <InfoBlockShared

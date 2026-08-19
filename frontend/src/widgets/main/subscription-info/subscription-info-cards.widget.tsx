@@ -79,7 +79,10 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
 
     const subscriptionUnlimited = useSubscriptionUnlimited()
     const userUnlimited = subscriptionUnlimited?.user
-    const { isActive } = getCombinedSubscriptionStatus(subscription, subscriptionUnlimited)
+    const { effectiveExpiresAt, isActive } = getCombinedSubscriptionStatus(
+        subscription,
+        subscriptionUnlimited
+    )
     const statusText = isActive ? t(baseTranslations.active) : t(baseTranslations.inactive)
 
     const bandwidthValue =
@@ -107,7 +110,7 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
                 color="orange"
                 icon={<IconCalendar size={18} />}
                 label={t(baseTranslations.expires)}
-                value={formatDate(user.expiresAt, currentLang, baseTranslations)}
+                value={formatDate(effectiveExpiresAt, currentLang, baseTranslations)}
             />
 
             <CardItem
