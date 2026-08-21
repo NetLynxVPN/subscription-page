@@ -1,13 +1,18 @@
 import { IconArrowsUpDown, IconCalendar, IconCheck, IconUserScan, IconX } from '@tabler/icons-react'
 import { Box, Group, SimpleGrid, Stack, Text, ThemeIcon } from '@mantine/core'
 
-import { useSubscription, useSubscriptionUnlimited } from '@entities/subscription-info-store'
+import {
+    getCombinedSubscriptionStatus,
+    useSubscription,
+    useSubscriptionUnlimited
+} from '@entities/subscription-info-store'
 import { formatDate } from '@shared/utils/config-parser'
 import { useTranslation } from '@shared/hooks'
 
 import classes from './subscription-info-cards.module.css'
 
-type ColorVariant = 'blue' | 'cyan' | 'gold' | 'green' | 'orange' | 'red' | 'teal' | 'violet' | 'yellow'
+type ColorVariant =
+    'blue' | 'cyan' | 'gold' | 'green' | 'orange' | 'red' | 'teal' | 'violet' | 'yellow'
 
 const iconColorClasses: Record<ColorVariant, string> = {
     blue: classes.iconBlue,
@@ -73,11 +78,11 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
     const { user } = subscription
 
     const subscriptionUnlimited = useSubscriptionUnlimited()
-
     const userUnlimited = subscriptionUnlimited?.user
-
-
-  const isActive = user.userStatus === 'ACTIVE'
+    const { effectiveExpiresAt, isActive } = getCombinedSubscriptionStatus(
+        subscription,
+        subscriptionUnlimited
+    )
     const statusText = isActive ? t(baseTranslations.active) : t(baseTranslations.inactive)
 
     const bandwidthValue =
@@ -105,7 +110,7 @@ export const SubscriptionInfoCardsWidget = ({ isMobile: _ }: IProps) => {
                 color="orange"
                 icon={<IconCalendar size={18} />}
                 label={t(baseTranslations.expires)}
-                value={formatDate(user.expiresAt, currentLang, baseTranslations)}
+                value={formatDate(effectiveExpiresAt, currentLang, baseTranslations)}
             />
 
             <CardItem
