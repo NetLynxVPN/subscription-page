@@ -42,6 +42,7 @@ export const configSchema = z
         SUBSCRIPTION_MERGE_ENABLED: booleanString(),
         SUBSCRIPTION_MERGE_USERNAME_SUFFIX: z.string().default('_unlimited'),
         SUBSCRIPTION_MERGE_LABEL: z.optional(z.string()),
+        SUBSCRIPTION_MERGE_COMPANION_FIRST: booleanString(),
         SUBSCRIPTION_MERGE_CACHE_TTL_SEC: z
             .string()
             .default('300')
