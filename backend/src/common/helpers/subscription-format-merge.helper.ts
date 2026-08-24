@@ -28,12 +28,13 @@ export function mergeSubscriptionBody(
     clientType: TRequestTemplateTypeKeys | undefined,
     label: string,
     xrayJsonMergeEnabled: boolean,
+    companionFirst = false,
 ): IMergeResult {
     try {
         if (typeof mainBody === 'string' && typeof companionBody === 'string') {
             return clientType && CLASH_LIKE_CLIENT_TYPES.has(clientType)
                 ? mergeClashYaml(mainBody, companionBody, label)
-                : mergeBase64(mainBody, companionBody, label);
+                : mergeBase64(mainBody, companionBody, label, companionFirst);
         }
 
         if (isPlainObjectOrArray(mainBody) && isPlainObjectOrArray(companionBody)) {
@@ -45,7 +46,7 @@ export function mergeSubscriptionBody(
 
             if (!xrayJsonMergeEnabled) return { body: mainBody, merged: false };
 
-            return mergeXray(mainBody, companionBody, label);
+            return mergeXray(mainBody, companionBody, label, companionFirst);
         }
 
         return { body: mainBody, merged: false };
@@ -78,7 +79,16 @@ function labelUri(line: string, label: string): string {
     return `${line.slice(0, hashIdx)}#${encodeURIComponent(`${label} ${remark}`)}`;
 }
 
-function mergeBase64(a: string, b: string, label: string): IMergeResult {
+function isUriNodeLine(line: string): boolean {
+    return /^[a-z][a-z0-9+.-]*:\/\//i.test(line);
+}
+
+function mergeBase64(
+    a: string,
+    b: string,
+    label: string,
+    companionFirst: boolean,
+): IMergeResult {
     const da = Buffer.from(a.trim(), 'base64').toString('utf-8');
     const db = Buffer.from(b.trim(), 'base64').toString('utf-8');
     if (!db) return { body: a, merged: false };
@@ -92,7 +102,10 @@ function mergeBase64(a: string, b: string, label: string): IMergeResult {
     const toAdd: string[] = [];
     for (const raw of db.split(/\r\n|\r|\n/)) {
         const ln = raw.trim();
-        if (!ln || !ln.includes('://')) continue;
+        const isMergeableLine = companionFirst
+            ? isUriNodeLine(ln)
+            : Boolean(ln && ln.includes('://'));
+        if (!isMergeableLine) continue;
         const labeled = labelUri(ln, label);
         if (existing.has(ln) || existing.has(labeled)) continue;
         existing.add(labeled);
@@ -102,7 +115,22 @@ function mergeBase64(a: string, b: string, label: string): IMergeResult {
     if (toAdd.length === 0) return { body: a, merged: false };
 
     const sep = da.includes('\r\n') ? '\r\n' : '\n';
-    const merged = da.replace(/[\r\n]+$/, '') + sep + toAdd.join(sep);
+    const mainBody = da.replace(/[\r\n]+$/, '');
+    let merged: string;
+
+    if (companionFirst) {
+        const mainLines = mainBody.split(/\r\n|\r|\n/);
+        const firstMainNodeIndex = mainLines.findIndex((raw) => isUriNodeLine(raw.trim()));
+        const insertionIndex = firstMainNodeIndex === -1 ? mainLines.length : firstMainNodeIndex;
+
+        // Keep primary subscription metadata at the top, but place companion nodes before its
+        // nodes for clients such as Happ and INCY that preserve URI-list order.
+        mainLines.splice(insertionIndex, 0, ...toAdd);
+        merged = mainLines.join(sep);
+    } else {
+        merged = mainBody + sep + toAdd.join(sep);
+    }
+
     return { body: Buffer.from(merged, 'utf-8').toString('base64'), merged: true };
 }
 
@@ -420,6 +448,7 @@ function mergeXray(
     a: Record<string, unknown> | unknown[],
     b: Record<string, unknown> | unknown[],
     label: string,
+    companionFirst: boolean,
 ): IMergeResult {
     if (Array.isArray(a)) {
         const cfgs = xrayConfigs(b);
@@ -433,6 +462,7 @@ function mergeXray(
             }
         }
 
+        const toMerge: Record<string, unknown>[] = [];
         for (const cfg of cfgs) {
             const clone = deepClone(cfg);
             let nm = typeof clone.remarks === 'string' ? clone.remarks.trim() : '';
@@ -447,7 +477,13 @@ function mergeXray(
                 clone.remarks = nm;
                 existing.add(nm);
             }
-            oa.push(clone);
+            toMerge.push(clone);
+        }
+
+        if (companionFirst) {
+            oa.unshift(...toMerge);
+        } else {
+            oa.push(...toMerge);
         }
 
         return { body: oa, merged: true };
