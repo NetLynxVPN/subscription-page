@@ -36,6 +36,7 @@ export class SubscriptionMergeService {
     private readonly enabled: boolean;
     private readonly usernameSuffix: string;
     private readonly label: string;
+    private readonly companionFirst: boolean;
     private readonly cacheTtlMs: number;
     private readonly xrayJsonMergeEnabled: boolean;
 
@@ -48,6 +49,9 @@ export class SubscriptionMergeService {
         this.enabled = this.configService.getOrThrow('SUBSCRIPTION_MERGE_ENABLED');
         this.usernameSuffix = this.configService.getOrThrow('SUBSCRIPTION_MERGE_USERNAME_SUFFIX');
         this.label = this.configService.get('SUBSCRIPTION_MERGE_LABEL') ?? '';
+        this.companionFirst = this.configService.getOrThrow(
+            'SUBSCRIPTION_MERGE_COMPANION_FIRST',
+        );
         this.cacheTtlMs =
             this.configService.getOrThrow('SUBSCRIPTION_MERGE_CACHE_TTL_SEC') * 1000;
         this.xrayJsonMergeEnabled = this.configService.getOrThrow(
@@ -56,7 +60,7 @@ export class SubscriptionMergeService {
 
         if (this.enabled) {
             this.logger.log(
-                `Subscription merge is enabled. Companion username suffix: "${this.usernameSuffix}"`,
+                `Subscription merge is enabled. Companion username suffix: "${this.usernameSuffix}". Companion nodes first: ${this.companionFirst}`,
             );
         }
     }
@@ -92,6 +96,7 @@ export class SubscriptionMergeService {
                 params.clientType,
                 this.label,
                 this.xrayJsonMergeEnabled,
+                this.companionFirst,
             );
 
             if (!merged) return;
