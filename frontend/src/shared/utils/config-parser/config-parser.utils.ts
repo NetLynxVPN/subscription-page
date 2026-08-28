@@ -17,6 +17,30 @@ export function getLocalizedText(
     return textObj[lang]
 }
 
+function joinWithoutRepeatedBoundary(
+    left: string,
+    right: string,
+    locale: TSubscriptionPageLanguageCode
+): string {
+    const leftWords = left.match(/\S+/g) ?? []
+    const rightWords = right.match(/\S+/g) ?? []
+    let overlap = Math.min(leftWords.length, rightWords.length)
+
+    while (
+        overlap > 0 &&
+        !leftWords
+            .slice(-overlap)
+            .every(
+                (word, index) =>
+                    word.localeCompare(rightWords[index], locale, { sensitivity: 'accent' }) === 0
+            )
+    ) {
+        overlap -= 1
+    }
+
+    return [...leftWords, ...rightWords.slice(overlap)].join(' ')
+}
+
 export function getExpirationTextUtil(
     expireAt: Date | null | string,
     currentLang: TSubscriptionPageLanguageCode,
@@ -37,7 +61,11 @@ export function getExpirationTextUtil(
         return getLocalizedText(baseTranslations.indefinitely, currentLang)
     }
 
-    return `${getLocalizedText(baseTranslations.expiresIn, currentLang)} ${expiration.fromNow(false)}`
+    return joinWithoutRepeatedBoundary(
+        getLocalizedText(baseTranslations.expiresIn, currentLang),
+        expiration.fromNow(false),
+        currentLang
+    )
 }
 
 export const formatDate = (
